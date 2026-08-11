@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numerki publiczne</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Verdana, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+      text-align: center;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 20px;
+    }
+
+    main {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .number-box {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 40px 30px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .number-label {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    .number {
+      font-size: 70px;
+      font-weight: bold;
+      color: #0077cc;
+      word-break: break-word;
+    }
+
+    .gear-button {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 50%;
+      background: #222;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .gear-button:hover {
+      background: #444;
+    }
+
+    .admin-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 90px;
+      width: 320px;
+      max-width: calc(100vw - 40px);
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: left;
+      display: none;
+    }
+
+    .admin-panel h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .admin-panel label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+
+    .admin-panel input {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
+    .admin-panel button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 5px;
+      margin-top: 5px;
+    }
+
+    .login-btn {
+      background: #0077cc;
+      color: white;
+    }
+
+    .save-btn {
+      background: green;
+      color: white;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+    }
+
+    .logout-btn {
+      background: gray;
+      color: white;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .note {
+      max-width: 700px;
+      margin: 20px auto 0;
+      font-size: 14px;
+      color: #555;
+      padding: 0 20px 30px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Numerki</h1>
+  </header>
+
+  <main>
+    <div class="number-box">
+      <div class="number-label">Aktualny numerek:</div>
+      <div class="number" id="mainNumber">Brak</div>
+    </div>
+  </main>
+
+  <div class="note">
+    To jest najbliższa możliwa wersja „publiczna” w 1 pliku HTML.  
+    <br><br>
+    <strong>Ważne:</strong> prawdziwa publiczna wersja, gdzie jedna osoba wpisuje numerek i wszyscy go widzą,
+    <strong>nie da się zrobić tylko w jednym czystym pliku HTML</strong> bez backendu, serwera lub zewnętrznej bazy.
+    <br><br>
+    Ten plik działa lokalnie w przeglądarce przez <strong>localStorage</strong>, więc numerek zapisuje się tylko u danej osoby.
+  </div>
+
+  <button class="gear-button" onclick="toggleAdminPanel()">⚙</button>
+
+  <div class="admin-panel" id="adminPanelBox">
+    <div id="loginBox">
+      <h3>Panel admina</h3>
+      <label>Login:</label>
+      <input type="text" id="login" placeholder="Login" />
+
+      <label>Hasło:</label>
+      <input type="password" id="password" placeholder="Hasło" />
+
+      <button class="login-btn" onclick="loginAdmin()">Zaloguj</button>
+      <div class="message" id="loginMessage"></div>
+    </div>
+
+    <div id="panelBox" class="hidden">
+      <h3>Panel admina</h3>
+
+      <label>Nowy numerek:</label>
+      <input type="text" id="newNumber" placeholder="Wpisz numerek" />
+
+      <button class="save-btn" onclick="saveNumber()">Zapisz</button>
+      <button class="delete-btn" onclick="deleteNumber()">Usuń</button>
+      <button class="logout-btn" onclick="logoutAdmin()">Wyloguj</button>
+
+      <div class="message" id="adminMessage"></div>
+    </div>
+  </div>
+
+  <script>
+    const correctLogin = "admin";
+    const correctPassword = "admin123";
+
+    function updateMainNumber() {
+      const number = localStorage.getItem("number");
+      document.getElementById("mainNumber").textContent = number ? number : "Brak";
+    }
+
+    function toggleAdminPanel() {
+      const panel = document.getElementById("adminPanelBox");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function loginAdmin() {
+      const login = document.getElementById("login").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (login === correctLogin && password === correctPassword) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("panelBox").classList.remove("hidden");
+        document.getElementById("loginMessage").textContent = "";
+      } else {
+        document.getElementById("loginMessage").textContent = "Błędny login lub hasło";
+        document.getElementById("loginMessage").style.color = "red";
+      }
+    }
+
+    function saveNumber() {
+      const newNumber = document.getElementById("newNumber").value.trim();
+
+      if (newNumber === "") {
+        document.getElementById("adminMessage").textContent = "Wpisz numerek";
+        document.getElementById("adminMessage").style.color = "red";
+        return;
+      }
+
+      localStorage.setItem("number", newNumber);
+      updateMainNumber();
+      document.getElementById("adminMessage").textContent = "Numerek zapisany";
+      document.getElementById("adminMessage").style.color = "green";
+      document.getElementById("newNumber").value = "";
+    }
+
+    function deleteNumber() {
+      localStorage.removeItem("number");
+      updateMainNumber();
+      document.getElementById("adminMessage").textContent = "Numerek usunięty";
+      document.getElementById("adminMessage").style.color = "green";
+    }
+
+    function logoutAdmin() {
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("panelBox").classList.add("hidden");
+      document.getElementById("login").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("loginMessage").textContent = "";
+      document.getElementById("adminMessage").textContent = "";
+    }
+
+    updateMainNumber();
+  </script>
+</body>
+</html>
